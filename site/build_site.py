@@ -141,6 +141,23 @@ def status_note():
             'Treat it as a well-worked starting point: check each step as you go, expect to fix things, and build at your own risk, especially around the LiPo battery. '
             'The <a href="risks.html">Limits</a> page lists what to measure and watch.</div>')
 
+
+VIEWER_JS = """<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/viewer.js"></script>"""
+
+def hero(video_url, poster, cap, models):
+    """The front page opening: the robot in motion (footage of the real robot when there is some, an animation
+    until then) beside a 3D view of the assembled robot that the reader can turn."""
+    p = f" poster=\"{poster}\"" if poster else ""
+    return (f"<section class=\"hero2\"><figure><video src=\"{video_url}\"{p} autoplay muted loop playsinline controls preload=\"metadata\"></video>"
+            f"<figcaption>{cap}</figcaption></figure>"
+            "<figure><div class=\"viewer\" data-models=\x27" + json.dumps(models) + "\x27><canvas class=\"view\"></canvas>"
+            "<span class=\"hint\">drag to turn · scroll to zoom</span></div><div class=\"bar vbar\"></div>"
+            "<figcaption>The design in 3D. Drag to turn it.</figcaption></figure></section>")
+
 # ------------------------------------------------------------------------------------------- pages
 def p_index(S):
     films = [('film_bite_0.0', 'START', 'Flat on the desk, 432 mm long.'), ('film_bite_0.4', 'MID-ACTION', 'Both ends lifting, tips first.'),
@@ -148,7 +165,15 @@ def p_index(S):
     film = ''.join(f'<figure><img src="{copy_img(ROOT / "visual" / (f + ".png"), f, 640)}" alt="{c}"><figcaption><b>{l}</b><br>{c}</figcaption></figure>' for f, l, c in films)
     facts = json.loads((ROOT / 'site' / 'facts.json').read_text())
     cards = ''.join(f'<a href="{s}.html"><b>{l}</b><span>{d}</span></a>' for s, l, _, d in PAGES[1:])
-    return f'''
+    (DIST / 'assets' / 'video').mkdir(exist_ok=True); (DIST / 'models').mkdir(exist_ok=True)
+    for f in ('ouro_motion.mp4', 'ouro_motion.jpg'):
+        shutil.copy(ROOT / 'site' / 'media' / f, DIST / 'assets' / 'video' / f)
+    models = []
+    for label, n in (('Closed wheel', 'assembled_wheel.glb'), ('Flat strap', 'assembled_flat.glb')):
+        shutil.copy(ROOT / 'cad' / 'out' / n, DIST / 'models' / n); models.append(dict(label=label, file=f'models/{n}'))
+    top = hero('assets/video/ouro_motion.mp4', 'assets/video/ouro_motion.jpg',
+               'The design animated from its CAD: crawl, bite its tail, roll, burst open. An animation; the robot is not built yet.', models)
+    return top + f'''
 <section class="stage"><canvas id="cv" width="1040" height="420" role="img" aria-label="Side view replay of the robot crawling, biting its tail, rolling as a wheel and bursting open"></canvas>
 <div class="now" id="now"></div><p class="cap" id="cap"></p>
 <div class="bar"><button id="play" type="button">Pause</button><input id="scrub" type="range" min="0" max="100" value="0" aria-label="Time">
@@ -253,7 +278,7 @@ def main():
         r = globals()['p_' + slug](S)
         body, scripts = r if isinstance(r, tuple) else (r, '')
         if slug == 'index':
-            scripts = '<script src="assets/traj.js"></script><script src="assets/replay.js"></script>'
+            scripts = VIEWER_JS + '<script src="assets/traj.js"></script><script src="assets/replay.js"></script>'
         body = re.sub(r'(src|href)="(?:\./)?(schematic\.svg|wiring\.svg|perfboard\.svg|electronics\.json)"', r'\1="assets/\2"', body)
         body = re.sub(r'(src|href)="\.\./cad/out/([\w-]+)\.png"', r'\1="assets/cad_\2.jpg"', body)
         (DIST / f'{slug}.html').write_text(page(slug, body, scripts))

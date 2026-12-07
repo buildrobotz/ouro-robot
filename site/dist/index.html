@@ -10,7 +10,7 @@
 <header class="top"><div class="wrap"><a class="brand" href="index.html">Ouro<span>.</span></a><nav aria-label="Project pages"><a href="index.html" aria-current="page">Overview</a><a href="build.html">Build plan</a><a href="parts.html">Parts</a><a href="mechanical.html">Mechanical</a><a href="electronics.html">Electronics</a><a href="software.html">Software</a><a href="learning.html">Simulation and RL</a><a href="course.html">Learning path</a><a href="risks.html">Limits</a></nav></div></header>
 <div class="wrap"><main>
 <header><div class="eyebrow">BuildRobotz project · Overview</div><h1>Ouro, the worm that bites its tail and rolls away</h1><p class="lede">A flat strap of nine printed links and eight $3 hobby servos. It crawls like a caterpillar, rolls itself up, snaps its head onto its tail with magnets and becomes a wheel. You train it with reinforcement learning in MuJoCo on your laptop, then run it on the real robot.</p></header>
-
+<section class="hero2"><figure><video src="assets/video/ouro_motion.mp4" poster="assets/video/ouro_motion.jpg" autoplay muted loop playsinline controls preload="metadata"></video><figcaption>The design animated from its CAD: crawl, bite its tail, roll, burst open. An animation; the robot is not built yet.</figcaption></figure><figure><div class="viewer" data-models='[{"label": "Closed wheel", "file": "models/assembled_wheel.glb"}, {"label": "Flat strap", "file": "models/assembled_flat.glb"}]'><canvas class="view"></canvas><span class="hint">drag to turn · scroll to zoom</span></div><div class="bar vbar"></div><figcaption>The design in 3D. Drag to turn it.</figcaption></figure></section>
 <section class="stage"><canvas id="cv" width="1040" height="420" role="img" aria-label="Side view replay of the robot crawling, biting its tail, rolling as a wheel and bursting open"></canvas>
 <div class="now" id="now"></div><p class="cap" id="cap"></p>
 <div class="bar"><button id="play" type="button">Pause</button><input id="scrub" type="range" min="0" max="100" value="0" aria-label="Time">
@@ -44,5 +44,9 @@
 <script>(function(){var a=document.querySelector('nav [aria-current]');if(a&&a.parentNode.scrollWidth>a.parentNode.clientWidth)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2;
 function op(){var t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));for(var e=t;e;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;if(t)t.scrollIntoView();}
 addEventListener('hashchange',op);op();})();</script>
-<script src="assets/traj.js"></script><script src="assets/replay.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/viewer.js"></script><script src="assets/traj.js"></script><script src="assets/replay.js"></script>
 </body></html>
